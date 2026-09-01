@@ -26,8 +26,6 @@ RUN pip install --upgrade pip && \
 
 # ── Application code ──────────────────────────────────────────────────────────
 COPY app ./app
-COPY alembic ./alembic
-COPY alembic.ini .
 COPY main.py .
 
 # ── Non-root user for security ────────────────────────────────────────────────
@@ -42,5 +40,12 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# ── Start ─────────────────────────────────────────────────────────────────────
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+# ── Start — use multiple workers for production scaling ───────────────────────
+# Workers = (2 × CPU cores) + 1 is the Gunicorn recommended formula.
+# We default to 4; override at runtime via WORKERS env var.
+CMD uvicorn main:app \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --workers ${WORKERS:-4} \
+    --loop uvloop \
+    --http httptools

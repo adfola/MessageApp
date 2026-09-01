@@ -14,9 +14,6 @@ class Settings(BaseSettings):
     debug: bool = False
     api_v1_str: str = "/api/v1"
 
-    # ── Frontend URL (used in email links) ────────────────────────────────────
-    frontend_url: str = "http://localhost:5173"
-
     # ── Security ──────────────────────────────────────────────────────────────
     secret_key: str
     algorithm: str = "HS256"
@@ -32,25 +29,11 @@ class Settings(BaseSettings):
     # ── CORS ──────────────────────────────────────────────────────────────────
     cors_origins: list[str] = ["http://localhost:5173"]
 
-    # ── Uploads (local fallback) ───────────────────────────────────────────────
+    # ── Uploads ───────────────────────────────────────────────────────────────
     upload_dir: str = "uploads/avatars"
     max_avatar_size_mb: int = 5
     allowed_avatar_types: list[str] = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-
-    # ── Cloudinary ────────────────────────────────────────────────────────────
-    cloudinary_cloud_name: str = "k2k009xd"
-    cloudinary_api_key: str = ""
-    cloudinary_api_secret: str = ""
-
-    # ── Email (Mailtrap SMTP) ─────────────────────────────────────────────────
-    mail_server: str = "sandbox.smtp.mailtrap.io"
-    mail_port: int = 2525
-    mail_username: str = ""
-    mail_password: str = ""
-    mail_from: str = "noreply@SecureChat.com"
-    mail_from_name: str = "SecureChat"
-    mail_starttls: bool = True
-    mail_ssl_tls: bool = False
+     
 
 
 @lru_cache

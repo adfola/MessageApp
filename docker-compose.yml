@@ -1,7 +1,10 @@
-version: "3.9"
+# ──────────────────────────────────────────────────────────────────────────────
+# MessageApp — docker-compose.yml
+# "version" key removed (deprecated in Compose spec v2+)
+# ──────────────────────────────────────────────────────────────────────────────
 
 services:
-  # ── PostgreSQL Database ────────────────────────────────────────────────────
+  # ── PostgreSQL Database ──────────────────────────────────────────────────────
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -19,7 +22,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Redis Cache / Pub-Sub ──────────────────────────────────────────────────
+  # ── Redis Cache / Pub-Sub ────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -34,7 +37,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── FastAPI Backend ────────────────────────────────────────────────────────
+  # ── FastAPI Backend ──────────────────────────────────────────────────────────
   backend:
     build:
       context: ./Backend
@@ -45,7 +48,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-change_me_in_production_please}
       DEBUG: ${DEBUG:-false}
-      CORS_ORIGINS: '["http://localhost:5173","http://frontend:5173"]'
+      # Scale workers at runtime — default 4, set WORKERS=8 for heavier load
+      WORKERS: ${WORKERS:-4}
+      CORS_ORIGINS: '["http://localhost:5173","http://frontend:5173","${FRONTEND_URL:-}"]'
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
@@ -64,20 +69,28 @@ services:
         condition: service_healthy
     volumes:
       - uploads_data:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
 
-  # ── Vue 3 Frontend ─────────────────────────────────────────────────────────
+  # ── Vue 3 Frontend ───────────────────────────────────────────────────────────
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      # VITE_* must be passed as build args — Vite bakes them in at compile time
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+        VITE_WS_BASE_URL: ${VITE_WS_BASE_URL:-ws://localhost:8000/api/v1/ws}
     restart: unless-stopped
     ports:
       - "5173:5173"
     depends_on:
-      - backend
-    environment:
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
-      VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000/api/v1/ws}
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

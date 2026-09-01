@@ -1,13 +1,13 @@
 <template>
   <div class="max-w-4xl mx-auto p-6 animate-fade-in">
     <h1 class="text-3xl font-bold mb-8 flex items-center gap-2">
-      <Icon name="UserPlus" size="32" class="text-blue-600 dark:text-blue-400" />
+      <Icon name="UserPlus" :size="32" class="text-blue-600 dark:text-blue-400" />
       Friend Requests
     </h1>
 
     <div class="space-y-4">
       <div v-if="friendStore.friendRequests.length === 0" class="text-center text-gray-500 dark:text-gray-400 py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-250 dark:border-gray-700/50">
-        <Icon name="UserPlus" size="48" class="mx-auto text-gray-300 dark:text-gray-600 mb-3" />
+        <Icon name="UserPlus" :size="48" class="mx-auto text-gray-300 dark:text-gray-600 mb-3" />
         <p>No friend requests</p>
       </div>
 
